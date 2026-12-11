@@ -38,7 +38,19 @@ function parseId(id) { const [code, field, theme] = id.split("|"); return { code
 function save() { localStorage.setItem("pdsonhos-selected", JSON.stringify([...state.selected])); localStorage.setItem("pdsonhos-objectives", JSON.stringify(state.objectives)); }
 
 function renderThemes() {
-  themeGroups.innerHTML = groups.map(group => `<article class="theme-group"><div class="group-title"><span>${group.code}</span><h3>${group.label}</h3></div><div class="theme-grid">${group.rows.flatMap(row => row.themes.map(theme => { const id = themeId(group, row.label, theme); return `<button class="theme-chip ${state.selected.has(id) ? "is-selected" : ""}" data-id="${id}" title="${row.code} · ${row.label}" aria-pressed="${state.selected.has(id)}"><small>${row.label}</small> · ${theme}</button>`; })).join("")}</div></article>`).join("");
+  themeGroups.innerHTML = groups.map(group => `
+    <article class="theme-group">
+      <div class="group-title"><span>${group.code}</span><h3>${group.label}</h3></div>
+      <div class="theme-fields">${group.rows.map(row => `
+        <section class="theme-field" aria-labelledby="field-${row.code}">
+          <h4 class="theme-field-title" id="field-${row.code}">${row.label}<span>${row.code}</span></h4>
+          <div class="theme-grid">${row.themes.map(theme => {
+            const id = themeId(group, row.label, theme);
+            return `<button class="theme-chip ${state.selected.has(id) ? "is-selected" : ""}" data-id="${id}" aria-pressed="${state.selected.has(id)}">${theme}</button>`;
+          }).join("")}</div>
+        </section>`).join("")}
+      </div>
+    </article>`).join("");
   document.querySelector("#selection-count").textContent = state.selected.size;
 }
 
