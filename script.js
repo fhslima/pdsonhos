@@ -1,35 +1,36 @@
 const groups = [
   { label: "Corpo", code: "C", rows: [
-    ["Saúde", "Cuidar", "Prevenir", "Sono e ciclos", "Estresse e ansiedade", "Terapias somáticas"],
-    ["Vitalidade", "Alimentação", "Movimento e força", "Descanso", "Esporte", "Técnicas corporais"],
-    ["Fluxo e prazer", "Expressão corporal", "Natureza", "Prazer sensorial", "Eros"],
-    ["Identidade", "Modelagem", "Dieta", "Intervenção", "Apresentação"],
-    ["Qualidades", "Consciência", "Relaxamento", "Mobilidade", "Resistência", "Coordenação e destreza"]
+    { label: "Saúde", code: "CS", themes: ["Cura", "Proteção", "Conforto", "Autonomia"] },
+    { label: "Vitalidade", code: "CV", themes: ["Alimentação", "Descanso", "Sono", "Ritmos"] },
+    { label: "Movimento", code: "CM", themes: ["Mobilidade", "Força", "Resistência", "Coordenação"] },
+    { label: "Imagem", code: "CI", themes: ["Aceitação", "Transformação", "Cuidado", "Estilo"] },
+    { label: "Experiência", code: "CE", themes: ["Consciência", "Conexão", "Prazer", "Expressão"] }
   ]},
   { label: "Mente", code: "M", rows: [
-    ["Saúde", "Cuidar", "Terapia", "Meditação e regulação", "Detox cognitivo", "Ócio restaurativo"],
-    ["Emoções positivas", "Gratidão", "Pertencimento", "Segurança", "Amor", "Otimismo"],
-    ["Fluxo e conexão", "Arte", "Cultura", "Beleza", "Hobbies", "Contemplação"],
-    ["Significado", "Realidade", "Destino", "Espiritualidade", "Transcendência", "Finitude e Morte"],
-    ["Qualidades", "Fluxo", "Introspecção", "Calma", "Abertura", "Gratidão", "Atenção", "Resiliência"]
+    { label: "Saúde", code: "MS", themes: ["Recuperação", "Proteção", "Fortalecimento", "Autonomia"] },
+    { label: "Emoções", code: "ME", themes: ["Consciência", "Regulação", "Expressão", "Cultivo"] },
+    { label: "Atenção", code: "MA", themes: ["Foco", "Presença", "Imersão", "Desconexão"] },
+    { label: "Cognição", code: "MC", themes: ["Aprendizagem", "Memória", "Raciocínio", "Criatividade"] },
+    { label: "Motivação", code: "MM", themes: ["Iniciativa", "Disciplina", "Persistência", "Hábitos"] }
   ]},
   { label: "Pessoa", code: "P", rows: [
-    ["Identidade", "Individuação", "Autoestima", "Autoaceitação", "Crescimento pessoal", "Mitos pessoais", "Internalidade"],
-    ["Propósito", "Carreira", "Vocação", "Legado", "Papéis sociais", "Missão", "Generatividade"],
-    ["Ambiente", "Autonomia", "Domínio do ambiente", "Uso do tempo", "Organização", "Hábitos e vícios"],
-    ["Conquistas", "Patrimônio", "Impulso criativo", "Experiências", "Altruísmo", "Formação"],
-    ["Qualidades", "Autoeficácia", "Autorregulação", "Adaptabilidade", "Empatia", "Generosidade", "Superação"]
+    { label: "Identidade", code: "PI", themes: ["Valores", "Autoconhecimento", "Autenticidade", "Narrativa"] },
+    { label: "Autonomia", code: "PA", themes: ["Escolhas", "Independência", "Limites", "Tempo"] },
+    { label: "Desenvolvimento", code: "PD", themes: ["Formação", "Experiências", "Desafios", "Habilidades"] },
+    { label: "Realização", code: "PR", themes: ["Trabalho", "Projetos", "Finanças", "Patrimônio"] },
+    { label: "Sentido", code: "PS", themes: ["Propósito", "Transcendência", "Contribuição", "Legado"] }
   ]},
-  { label: "Relações", code: "R", rows: [
-    ["O outro importante", "Encontrar", "Aprofundar", "Conviver", "Realinhar", "Encerrar dignamente"],
-    ["Família", "Reconhecer", "Aprofundar", "Conviver", "Realinhar", "Despedir-se"],
-    ["Amigos", "Encontrar", "Aprofundar", "Conviver", "Realinhar", "Encerrar dignamente"],
-    ["Comunidade e Cultura", "Encontrar", "Aprofundar", "Conviver", "Realinhar", "Encerrar dignamente"],
-    ["Qualidades", "Confiança", "Perdão", "Abertura", "Resiliência", "Crescimento mútuo"]
+  { label: "Relação", code: "R", rows: [
+    { label: "Intimidade", code: "RI", themes: ["Encontro", "Conexão", "Parceria", "Realinhamento"] },
+    { label: "Família", code: "RF", themes: ["Presença", "Cuidado", "Raízes", "Reconciliação"] },
+    { label: "Amizades", code: "RA", themes: ["Encontro", "Cultivo", "Profundidade", "Reconexão"] },
+    { label: "Convivência", code: "RV", themes: ["Sociabilidade", "Comunicação", "Cooperação", "Conflitos"] },
+    { label: "Comunidade", code: "RC", themes: ["Pertencimento", "Participação", "Reconhecimento", "Liderança"] }
   ]}
 ];
 
-const state = { selected: new Set(JSON.parse(localStorage.getItem("pdsonhos-selected") || "[]")), objectives: JSON.parse(localStorage.getItem("pdsonhos-objectives") || "{}") };
+const validThemeIds = new Set(groups.flatMap(group => group.rows.flatMap(row => row.themes.map(theme => themeId(group, row.label, theme)))));
+const state = { selected: new Set(JSON.parse(localStorage.getItem("pdsonhos-selected") || "[]").filter(id => validThemeIds.has(id))), objectives: JSON.parse(localStorage.getItem("pdsonhos-objectives") || "{}") };
 const themeGroups = document.querySelector("#theme-groups");
 
 function themeId(group, field, theme) { return `${group.code}|${field}|${theme}`; }
@@ -37,7 +38,7 @@ function parseId(id) { const [code, field, theme] = id.split("|"); return { code
 function save() { localStorage.setItem("pdsonhos-selected", JSON.stringify([...state.selected])); localStorage.setItem("pdsonhos-objectives", JSON.stringify(state.objectives)); }
 
 function renderThemes() {
-  themeGroups.innerHTML = groups.map(group => `<article class="theme-group"><div class="group-title"><span>${group.code}</span><h3>${group.label}</h3></div><div class="theme-grid">${group.rows.flatMap(row => row.slice(1).map(theme => { const id = themeId(group, row[0], theme); return `<button class="theme-chip ${state.selected.has(id) ? "is-selected" : ""}" data-id="${id}" aria-pressed="${state.selected.has(id)}"><small>${row[0]}</small> · ${theme}</button>`; })).join("")}</div></article>`).join("");
+  themeGroups.innerHTML = groups.map(group => `<article class="theme-group"><div class="group-title"><span>${group.code}</span><h3>${group.label}</h3></div><div class="theme-grid">${group.rows.flatMap(row => row.themes.map(theme => { const id = themeId(group, row.label, theme); return `<button class="theme-chip ${state.selected.has(id) ? "is-selected" : ""}" data-id="${id}" title="${row.code} · ${row.label}" aria-pressed="${state.selected.has(id)}"><small>${row.label}</small> · ${theme}</button>`; })).join("")}</div></article>`).join("");
   document.querySelector("#selection-count").textContent = state.selected.size;
 }
 
